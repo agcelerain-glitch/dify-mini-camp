@@ -14,6 +14,7 @@
 
 ### Docs
 - `docs/dify-mentor-workflow.md` を追加 — AIメンター（Dify チャットフロー）の構成・設計意図・堅牢化手順（採点LLMの失敗時デフォルト値、IF/ELSE を「である」条件に変更）
+- Dify コピペ用プロンプトを `other/dify_paste/`（番号付き・貼り付け先一覧・`copy.ps1`）に整理、旧版は `other/old/` へ退避（`other/` はgit管理外）
 - CLAUDE.md 将来構想に「教材の視覚的装飾（画像・絵文字）」を追加
 
 ---

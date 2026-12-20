@@ -1,7 +1,7 @@
 # Dify AIメンター ワークフロー（構成と運用メモ）
 
 Dify 側（チャットフロー）は GUI で管理しているため、構成と変更手順をここに残す。
-プロンプト・採点基準の原本は `other/`（gitignore 対象）にある。
+プロンプト・採点基準の原本（コピペ用）は `other/dify_paste/`（gitignore 対象）にある。貼り付け先は同フォルダの `00_README_貼り付け先一覧.txt`、`copy.ps1 <番号>` でクリップボードへコピーできる。
 
 ## 構成
 
@@ -18,10 +18,10 @@ Dify 側（チャットフロー）は GUI で管理しているため、構成�
 
 | ノード | 原本 |
 |---|---|
-| コード実行（rubric 引き当て `"{phase}-{level}"`） | `other/_code_rubric_choice.txt` |
-| テンプレート_採点準備 | `other/template_block.txt` |
-| LLM_フェーズ採点（システムプロンプト） | `other/llm_phase_output.txt` |
-| LLM_メンター（システムプロンプト） | `other/llm_menter.txt` |
+| コード実行（rubric 引き当て `"{phase}-{level}"`） | `other/dify_paste/10_コード実行_採点基準.txt` |
+| テンプレート_採点準備 | `other/dify_paste/20_テンプレート_採点準備.txt` |
+| LLM_フェーズ採点（システムプロンプト） | `other/dify_paste/30_LLM_フェーズ採点_SYSTEM.txt` |
+| LLM_メンター（システムプロンプト） | `other/dify_paste/40_LLM_メンター_SYSTEM.txt` |
 
 ### 設計上の意図（変更しないこと）
 - **ELSE → 質問分類器 → 課題の提出 → 採点** は意図的。チャットの質問がそのまま課題の答えになっている場合に採点へ流し、質問ラリーが続いて誤解が生まれるのを防ぐ。
