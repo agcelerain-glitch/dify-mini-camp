@@ -10,6 +10,8 @@
 ### Fixed
 - **採点JSONのフェンス対策** — Gemini が ```` ```json ```` で囲んだ採点結果をフロントが解釈できず生文字列表示になる問題を修正。`front/lib/grading.ts` の `normalizeGradingReply` を `/api/dify` で通し、純粋なJSON文字列に正規化（`is_cleared` が boolean の時のみ採点JSONとみなす）
 
+- **Vercel デプロイ失敗を修正** — `vercel.json` の cron `0 */6 * * *` が Hobby プランの「1日1回まで」制限に違反し、`2ce0a90` 以降のデプロイがすべて失敗していた。`0 18 * * *`（毎日 03:00 JST）に変更。Supabase 無料枠の休止条件（7日間無アクセス）には毎日で十分
+
 ### Docs
 - `docs/dify-mentor-workflow.md` を追加 — AIメンター（Dify チャットフロー）の構成・設計意図・堅牢化手順（採点LLMの失敗時デフォルト値、IF/ELSE を「である」条件に変更）
 - CLAUDE.md 将来構想に「教材の視覚的装飾（画像・絵文字）」を追加
