@@ -8,6 +8,7 @@
 ## [Unreleased]
 
 ### Fixed
+- 教材の古い記述を実画面・現行仕様に合わせて修正: 知識検索→LLM の渡し方（「コンテキスト」欄＋「/」で挿入。`{{knowledge_result.result}}` を廃止）、検索設定はウェイト設定推奨（Rerank はクレジット消費の注意）、人間の入力ノードは Workflow/Chatflow 両対応、推奨モデル例を gpt-4o-mini から Gemini Flash-Lite Latest へ、埋め込みモデル例を gemini-embedding-001 へ
 - 教材 Phase 5「本番運用のベストプラクティス」の Dify 料金表を公式（2026-12）に合わせて修正（Team は無制限→200アプリ、メンバー数・AIクレジット・ナレッジ上限・年額、Sandbox の月500回実行・200クレジット総量を追記）
 - **Phase 2 Level 2 の Gemini モデル表を Dify の現行一覧に合わせて更新** — 提供終了の「Gemini 2.5 Flash」を外し、Latest 系の推奨理由と「取り消し線＝提供終了」の見分け方を追記（ページID変更なし）
 - **Dify の会話タイトル自動生成を停止** — `/api/dify` に `auto_generate_name: false`。タイトル生成はシステムモデル（AIクレジット）を消費しうるため。アプリ側でタイトルは未使用
