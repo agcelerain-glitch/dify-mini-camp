@@ -3,7 +3,13 @@
 //
 // 実行（リポジトリ直下で）:
 //   node --experimental-strip-types scripts/export-curriculum-kb.mts
-// 出力: other/dify_kb/curriculum/phase{N}_level{ID}.md（other/ は git 管理外）
+// 出力:
+//   other/dify_kb/curriculum/phase{N}_level{ID}.md  教材の書き出し（中間生成物）
+//   other/dify_kb/_upload/*.md                       ★ Dify の1ナレッジにまとめて取り込むフォルダ
+//     = curriculum + gcp/*.md + line/*.md（_ で始まるファイルは除外）
+//     gcp/line は「## 見出し」ごとに PAGE_SEPARATOR で区切り、各節に出典パンくずを付ける。
+//     → 1ナレッジ・1つの区切り文字（=====）で、教材は1ページ、gcp/line は1見出しが親チャンクになる。
+// （other/ は git 管理外）
 //
 // - 書き出すのは input（解説）ページだけ。output（クイズ・課題）は
 //   正解や採点のヒントを含むため、メンターが答えを漏らさないよう除外する。
@@ -11,7 +17,7 @@
 //   親チャンクの区切り文字にこれを指定すると「1ページ=1親チャンク」になる。
 // - 各ページ冒頭にパンくず（Phase/Level/ページ名）を入れ、チャンク単体でも文脈が分かるようにする。
 // ============================================================
-import { mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readdirSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PHASES } from '../front/lib/phases-data.ts';
@@ -55,3 +61,34 @@ for (const phase of PHASES) {
 }
 
 console.log(`exported ${pages} input pages into ${files} files → ${outDir}`);
+
+// ---------- _upload: 1ナレッジ取り込み用に統合 ----------
+const kbRoot = join(root, 'other', 'dify_kb');
+const uploadDir = join(kbRoot, '_upload');
+rmSync(uploadDir, { recursive: true, force: true });
+mkdirSync(uploadDir, { recursive: true });
+
+for (const f of readdirSync(outDir).filter((f) => f.endsWith('.md'))) {
+  writeFileSync(join(uploadDir, `curriculum_${f}`), readFileSync(join(outDir, f), 'utf8'), 'utf8');
+}
+
+const LABEL: Record<string, string> = { gcp: 'Google Cloud / Gemini 資料', line: 'LINE公式アカウント資料' };
+let sectioned = 0;
+for (const dir of ['gcp', 'line']) {
+  const src = join(kbRoot, dir);
+  if (!existsSync(src)) continue;
+  for (const f of readdirSync(src).filter((f) => f.endsWith('.md') && !f.startsWith('_'))) {
+    const text = readFileSync(join(src, f), 'utf8').replace(/\r\n/g, '\n');
+    const title = text.match(/^# (.+)$/m)?.[1]?.trim() ?? f;
+    const meta = text.match(/^対象:.*$/m)?.[0]?.trim() ?? '';
+    const checked = meta.match(/確認日:\s*([0-9-]+)/)?.[1] ?? '不明';
+    const footer = text.match(/^画面表記は変わることがあります。?$/m)?.[0] ?? '';
+    // 「## 」見出しで節に分割（最初の見出しより前＝タイトル・出典行は捨てて各節に付け直す）
+    const parts = text.split(/^(?=## )/m).filter((p) => p.startsWith('## '));
+    const crumb = `【${LABEL[dir]}｜${title}｜確認日 ${checked}】`;
+    const blocks = parts.map((p) => `${crumb}\n${meta}\n\n${p.replace(footer, '').trim()}\n\n${footer}`.trim());
+    writeFileSync(join(uploadDir, `${dir}_${f}`), `${blocks.join(PAGE_SEPARATOR)}\n`, 'utf8');
+    sectioned += blocks.length;
+  }
+}
+console.log(`_upload: ${readdirSync(uploadDir).length} files (gcp/line ${sectioned} sections) → ${uploadDir}`);

@@ -2271,14 +2271,17 @@ export async function POST(request: NextRequest) {
 
 Difyワークフロー内でも環境変数を使えます:
 
-1. Difyダッシュボード → アプリ設定 → **環境変数**
-2. 「追加」ボタンで変数を追加
-3. フロー内で \`{{ENV.変数名}}\` で参照
+1. ワークフローの編集画面で、右上の「プレビュー」の並びにある **「ENV」ボタン**（環境変数）をクリック
+2. 「**＋ 環境変数を追加**」で変数を追加
+   - APIキーなどの秘密情報は、型を **Secret** にする（実行ログでも値が伏せられる）
+3. ノードの入力欄で **「/」キー** を押して変数ピッカーを開き、**ENV** の中から選んで参照（内部表記は \`{{#env.変数名#}}\`）
 
 \`\`\`
-例: OPENAI_API_KEY をDifyに設定した場合
-プロンプト内で: {{ENV.OPENAI_API_KEY}} として参照
-\`\`\``,
+例: WEATHER_API_KEY を Secret 型で登録した場合
+HTTPリクエストのヘッダーで「/」→ ENV → WEATHER_API_KEY を選ぶ
+\`\`\`
+
+> 💡 **DSL（.yml）で書き出すとき:** Secret 型の値は、既定では書き出されません（取り込んだ側で入力し直す）。値を含めて書き出すこともできますが、ファイルを見た人に読まれるので避けましょう。`,
           keyPoints: [
             'Dify APIはNext.jsのAPI Route経由で呼び出す',
             'APIキーはprocess.env.DIFY_API_KEYとして読み込む',
@@ -2632,12 +2635,12 @@ HTTPリクエストノードは、APIの認証方式に合わせて4種類から
 ## APIキーのセキュアな使い方
 
 APIキーをノードに直接入力すると、フロー設定を閲覧できる人に漏洩するリスクがあります。
-Difyの「**環境変数**」に登録し、\`{{ENV.変数名}}\` で参照するのが安全な方法です。
+Difyの「**環境変数**」（編集画面右上の「ENV」ボタン）に **Secret 型**で登録し、「/」の変数ピッカーから **ENV** を選んで参照するのが安全な方法です（内部表記 \`{{#env.変数名#}}\`）。
 
 \`\`\`
 # ヘッダー値への埋め込み例（環境変数から安全に参照）
-Authorization: Bearer {{ENV.OPENAI_API_KEY}}
-X-Custom-Key: {{ENV.WEATHER_API_KEY}}
+Authorization: Bearer {{#env.OPENAI_API_KEY#}}
+X-Custom-Key: {{#env.WEATHER_API_KEY#}}
 \`\`\`
 
 ---
@@ -2683,7 +2686,7 @@ DifyのHTTPリクエストノードは **SSRFプロキシ** を経由して外�
 
 > 自己ホスト（Self-hosted）版のDifyでは、ホワイトリストを設定することで特定の内部エンドポイントへのアクセスを許可できます。`,
           keyPoints: [
-            'APIキーはDifyの環境変数に登録して {{ENV.変数名}} で参照するのがセキュアな方法',
+            'APIキーはDifyの環境変数（ENVボタン）に Secret 型で登録し、「/」→ ENV から参照するのがセキュアな方法',
             'ボディタイプはnone・form-data・x-www-form-urlencoded・JSON・raw・binaryの6種類',
             'SSRFプロキシにより、localhost等の内部ネットワークへのアクセスがデフォルトでブロックされる',
           ],
@@ -2697,7 +2700,7 @@ DifyのHTTPリクエストノードは **SSRFプロキシ** を経由して外�
           options: [
             { label: 'Bearer Token認証を選ぶと、DifyがリクエストヘッダーにAuthorization: Bearer <値>を自動的に付与する', isCorrect: true },
             { label: 'Basic Auth認証では、ユーザー名とパスワードがBase64エンコードされてAuthorizationヘッダーに設定される', isCorrect: true },
-            { label: 'APIキーをDifyの環境変数に登録すれば、ヘッダー値に {{ENV.変数名}} として安全に参照できる', isCorrect: true },
+            { label: 'APIキーをDifyの環境変数に登録すれば、ヘッダー値で変数ピッカー（「/」→ ENV）から安全に参照できる', isCorrect: true },
             { label: 'HTTPリクエストノードにAPIキーを直接テキスト入力しても、Difyが自動的に暗号化して保管するため外部から閲覧できない', isCorrect: false },
             { label: 'API Key認証タイプを使えば、OAuth2.0の認可コードフロー（ブラウザリダイレクト付き認証）を自動的に実行できる', isCorrect: false },
           ],

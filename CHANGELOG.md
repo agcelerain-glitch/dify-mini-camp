@@ -8,18 +8,19 @@
 ## [Unreleased]
 
 ### Fixed
+- **Phase 4 の Dify 環境変数の手順を実画面に合わせて修正** — 「アプリ設定 → 環境変数」→ 編集画面右上の「ENV」ボタン、Secret 型の推奨、参照は「/」変数ピッカー → ENV（内部表記 `{{#env.変数名#}}`、旧 `{{ENV.変数名}}` 表記を廃止）、DSL 書き出し時の Secret の扱いを追記（ページID変更なし）
 - **Phase 2 Level 2（Gemini）の記述を公式に合わせて修正** — 無料枠の固定数値（1分15・1日1,500）を削除し「AI Studio のレート制限ページで確認」へ。無料枠では入力がサービス改善に使われうる注意、429 エラーの意味を追記（ページID変更なし）
 - **採点JSONのフェンス対策** — Gemini が ```` ```json ```` で囲んだ採点結果をフロントが解釈できず生文字列表示になる問題を修正。`front/lib/grading.ts` の `normalizeGradingReply` を `/api/dify` で通し、純粋なJSON文字列に正規化（`is_cleared` が boolean の時のみ採点JSONとみなす）
 
 - **Vercel デプロイ失敗を修正** — `vercel.json` の cron `0 */6 * * *` が Hobby プランの「1日1回まで」制限に違反し、`2ce0a90` 以降のデプロイがすべて失敗していた。`0 18 * * *`（毎日 03:00 JST）に変更。Supabase 無料枠の休止条件（7日間無アクセス）には毎日で十分
 
 ### Added
-- `scripts/export-curriculum-kb.mts` — 教材の解説ページ（input のみ。クイズ・課題は除外）を Dify ナレッジ用 Markdown に書き出す（`other/dify_kb/curriculum/`、ページ区切り `=====` で親子分割向け）
+- `scripts/export-curriculum-kb.mts` — 教材の解説ページ（input のみ。クイズ・課題は除外）を Dify ナレッジ用 Markdown に書き出す（`other/dify_kb/curriculum/`）。さらに GCP/LINE 資料を節ごとに整形して `other/dify_kb/_upload/` に統合し、1ナレッジ・区切り `=====` で取り込めるようにした
 
 ### Docs
 - `docs/dify-mentor-workflow.md` を追加 — AIメンター（Dify チャットフロー）の構成・設計意図・堅牢化手順（採点LLMの失敗時デフォルト値、IF/ELSE を「である」条件に変更）
 - Dify コピペ用プロンプトを `other/dify_paste/`（番号付き・貼り付け先一覧・`copy.ps1`）に整理、旧版は `other/old/` へ退避（`other/` はgit管理外）
-- `docs/dify-mentor-workflow.md` にナレッジ（KB）節を追加 — 3ナレッジ（教材/GCP/LINE）を1つの知識検索ノードに束ね Weighted Score で統合、メンター経路のみに接続
+- `docs/dify-mentor-workflow.md` にナレッジ（KB）節を追加 — 1ナレッジに教材/GCP/LINE の3資料を格納（長文書処理テンプレート・親子分割）、メンター経路のみに接続
 - CLAUDE.md 将来構想に「教材の視覚的装飾（画像・絵文字）」を追加
 
 ---
