@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { normalizeGradingReply } from '@/lib/grading';
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
@@ -95,7 +96,8 @@ export async function POST(request: NextRequest) {
   console.log('Dify response keys:', Object.keys(difyData));
   console.log('Dify answer:', difyData?.answer);
   // チャットフローのレスポンスは answer フィールドに入る
-  const reply = difyData?.answer ?? '';
+  // 採点JSONは ```json フェンス等を除去して純粋なJSON文字列に揃える（フロントの JSON.parse 用）
+  const reply = normalizeGradingReply(difyData?.answer ?? '');
   const newConversationId = difyData?.conversation_id ?? '';
 
   return NextResponse.json({ reply, conversationId: newConversationId });
