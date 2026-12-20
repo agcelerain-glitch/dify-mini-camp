@@ -69,7 +69,26 @@ rmSync(uploadDir, { recursive: true, force: true });
 mkdirSync(uploadDir, { recursive: true });
 
 for (const f of readdirSync(outDir).filter((f) => f.endsWith('.md'))) {
-  writeFileSync(join(uploadDir, `curriculum_${f}`), readFileSync(join(outDir, f), 'utf8'), 'utf8');
+  writeFileSync(join(uploadDir, `curriculum_${f}`), cleanForUpload(readFileSync(join(outDir, f), 'utf8')), 'utf8');
+}
+
+// 子チャンク（改行区切り）になったとき検索ノイズになる行を除く:
+// HTMLコメント（出典メモ）・水平線 --- ・引用記号だけの > ・表の区切り行 |---|---|
+export function cleanForUpload(md: string): string {
+  return md
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .filter((line) => {
+      const t = line.trim();
+      if (/^<!--.*-->$/.test(t)) return false;
+      if (/^-{3,}$/.test(t)) return false;
+      if (t === '>') return false;
+      if (/^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(t)) return false;
+      return true;
+    })
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim() + '\n';
 }
 
 const LABEL: Record<string, string> = { gcp: 'Google Cloud / Gemini 資料', line: 'LINE公式アカウント資料' };
@@ -87,7 +106,7 @@ for (const dir of ['gcp', 'line']) {
     const parts = text.split(/^(?=## )/m).filter((p) => p.startsWith('## '));
     const crumb = `【${LABEL[dir]}｜${title}｜確認日 ${checked}】`;
     const blocks = parts.map((p) => `${crumb}\n${meta}\n\n${p.replace(footer, '').trim()}\n\n${footer}`.trim());
-    writeFileSync(join(uploadDir, `${dir}_${f}`), `${blocks.join(PAGE_SEPARATOR)}\n`, 'utf8');
+    writeFileSync(join(uploadDir, `${dir}_${f}`), cleanForUpload(blocks.join(PAGE_SEPARATOR)), 'utf8');
     sectioned += blocks.length;
   }
 }
