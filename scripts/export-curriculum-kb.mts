@@ -31,6 +31,37 @@ mkdirSync(outDir, { recursive: true });
 // 削除・改名されたレベルの古いファイルを残さない
 for (const f of readdirSync(outDir)) if (/^phase\d+_level\d+\.md$/.test(f)) rmSync(join(outDir, f));
 
+// 親チャンク上限（2000 tokens）を超えるページは Dify 側で機械的に割られ、
+// 後半がパンくず無しの断片になる。そこで「## 」見出し（コードブロック外）で
+// MAX_BLOCK_CHARS 以内にまとめ直し、各ブロックにパンくずを付け直す。
+const MAX_BLOCK_CHARS = 1990;
+export function splitLong(crumb: string, body: string): string[] {
+  if (crumb.length + body.length <= MAX_BLOCK_CHARS) return [`${crumb}\n\n${body}`];
+  const sections: string[] = [];
+  let cur: string[] = [];
+  let inFence = false;
+  for (const line of body.split('\n')) {
+    if (line.trim().startsWith('```')) inFence = !inFence;
+    if (!inFence && line.startsWith('## ') && cur.length) {
+      sections.push(cur.join('\n').trim());
+      cur = [];
+    }
+    cur.push(line);
+  }
+  if (cur.length) sections.push(cur.join('\n').trim());
+
+  const chunks: string[] = [];
+  let acc = '';
+  for (const s of sections) {
+    if (acc && crumb.length + acc.length + s.length + 2 > MAX_BLOCK_CHARS) {
+      chunks.push(acc);
+      acc = s;
+    } else acc = acc ? `${acc}\n\n${s}` : s;
+  }
+  if (acc) chunks.push(acc);
+  return chunks.map((c, i) => `${i === 0 ? crumb : crumb.replace(/】$/, `（続き ${i + 1}/${chunks.length}）】`)}\n\n${c}`);
+}
+
 const today = new Date().toISOString().slice(0, 10);
 let files = 0;
 let pages = 0;
@@ -46,7 +77,7 @@ for (const phase of PHASES) {
       const keyPoints = page.keyPoints?.length
         ? `\n\n### このページの要点\n${page.keyPoints.map((k) => `- ${k}`).join('\n')}`
         : '';
-      blocks.push(`${crumb}\n\n# ${page.title}\n\n${page.content.trim()}${keyPoints}`);
+      blocks.push(...splitLong(crumb, `# ${page.title}\n\n${page.content.trim()}${keyPoints}`));
       pages++;
     });
     if (blocks.length === 0) return;
