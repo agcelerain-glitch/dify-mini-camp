@@ -57,6 +57,42 @@ Gemini は禁止していても ` ```json ` で囲むことがある。`front/li
 
 Dify 側でさらに固めたい場合は、`LLM_フェーズ採点` の構造化出力（JSON Schema）を有効にする。
 
+## ナレッジ（KB）— メンター経路にだけ接続する
+
+### 目的
+- 既存教材（特に Phase 2 Level 2 の Gemini 連携）への質問に、教材と矛盾しない回答をする
+- 教材外の周辺知見（Google Cloud / Gemini API、LINE公式アカウント連携）にも答える
+
+### ナレッジの構成（3つに分ける）
+| ナレッジ名（例） | 中身 | 作り方 |
+|---|---|---|
+| `minicamp-curriculum` | 教材の解説ページ（input ページのみ） | `node --experimental-strip-types scripts/export-curriculum-kb.mts` → `other/dify_kb/curriculum/*.md` |
+| `minicamp-gcp` | Google Cloud / AI Studio / Gemini API | `other/dify_kb/gcp/*.md`（出典・確認日つきで手書き） |
+| `minicamp-line` | LINE公式アカウント × Dify | `other/dify_kb/line/*.md`（同上） |
+
+- **クイズ・課題ページは KB に入れない**（正解・採点ヒントが含まれるため。エクスポートスクリプトが除外する）
+- 教材を増やしたらスクリプトを再実行し、Dify 側の該当ドキュメントを差し替える
+
+### ナレッジの作成設定
+- インデックス方式: **高品質**、3つとも**同じ埋め込みモデル**にそろえる（Weighted Score を使う条件）
+  - 候補: Gemini プロバイダの埋め込みモデル（既存の Gemini APIキーで使える。モデル名は Dify のモデル一覧で要確認）
+- チャンク: **親子分割**
+  - curriculum: 親の区切り文字 `=====`（1ページ = 1親チャンク）、子は既定の改行区切り
+  - gcp / line: 親の区切り文字 `\n## `（見出し単位）
+- 検索設定: ハイブリッド検索
+
+### ワークフローへの組み込み
+```
+… → LLM_メンター の直前に「知識検索」ノードを追加（質問・雑談 と graduation_chat の両経路の手前）
+知識検索: クエリ = sys_query / ナレッジ = 上の3つ / リランク = Weighted Score / Top K = 4〜6 / スコア閾値 = 低め(0.3前後から調整)
+LLM_メンター: コンテキスト = 知識検索.result → SYSTEM を other/dify_paste/41 に差し替え
+```
+- **採点経路（CASE1 / 課題の提出）には接続しない**
+- 1つの知識検索ノードに3つを束ねる理由: 「Gemini の無料枠は？」のように教材と GCP の両方にまたがる質問を一度に拾えるため。質問分類器を増やすより単純
+
+### 評価（入れた後に必ず）
+想定質問を 20 問ほど用意し、(1) 教材の質問に教材どおり答えるか (2) GCP/LINE の質問に出典どおり答えるか (3) クイズの答えを漏らさないか (4) 範囲外の質問に「資料にない」と言えるか、を Dify のプレビューで確認する。
+
 ## 確認手順
 1. Dify の「プレビュー」で `interaction_type=answer` を入れ、合格/不合格の回答を1つずつ送る → 純粋な JSON が返る
 2. `interaction_type=question` で通常の質問 → メンターの回答文

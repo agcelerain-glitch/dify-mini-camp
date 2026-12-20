@@ -12,9 +12,13 @@
 
 - **Vercel デプロイ失敗を修正** — `vercel.json` の cron `0 */6 * * *` が Hobby プランの「1日1回まで」制限に違反し、`2ce0a90` 以降のデプロイがすべて失敗していた。`0 18 * * *`（毎日 03:00 JST）に変更。Supabase 無料枠の休止条件（7日間無アクセス）には毎日で十分
 
+### Added
+- `scripts/export-curriculum-kb.mts` — 教材の解説ページ（input のみ。クイズ・課題は除外）を Dify ナレッジ用 Markdown に書き出す（`other/dify_kb/curriculum/`、ページ区切り `=====` で親子分割向け）
+
 ### Docs
 - `docs/dify-mentor-workflow.md` を追加 — AIメンター（Dify チャットフロー）の構成・設計意図・堅牢化手順（採点LLMの失敗時デフォルト値、IF/ELSE を「である」条件に変更）
 - Dify コピペ用プロンプトを `other/dify_paste/`（番号付き・貼り付け先一覧・`copy.ps1`）に整理、旧版は `other/old/` へ退避（`other/` はgit管理外）
+- `docs/dify-mentor-workflow.md` にナレッジ（KB）節を追加 — 3ナレッジ（教材/GCP/LINE）を1つの知識検索ノードに束ね Weighted Score で統合、メンター経路のみに接続
 - CLAUDE.md 将来構想に「教材の視覚的装飾（画像・絵文字）」を追加
 
 ---
