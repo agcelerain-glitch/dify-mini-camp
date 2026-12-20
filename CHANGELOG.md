@@ -26,6 +26,8 @@
 - `scripts/export-curriculum-kb.mts` — 教材の解説ページ（input のみ。クイズ・課題は除外）を Dify ナレッジ用 Markdown に書き出す（`other/dify_kb/curriculum/`）。さらに GCP/LINE 資料を節ごとに整形して `other/dify_kb/_upload/` に統合し、1ナレッジ・区切り `=====` で取り込めるようにした
 
 ### Docs
+- `docs/NEXT-TODO.md` を追加（公開前に必須の実装: Dify 実行回数の上限対策・RLS の抜け穴・クリア判定のサーバー確定 など）
+- 秘密を含むメモを `_local/` へ移し、`.gitignore` に `_local/` を追加
 - `docs/dify-mentor-workflow.md` を追加 — AIメンター（Dify チャットフロー）の構成・設計意図・堅牢化手順（採点LLMの失敗時デフォルト値、IF/ELSE を「である」条件に変更）
 - Dify コピペ用プロンプトを `other/dify_paste/`（番号付き・貼り付け先一覧・`copy.ps1`）に整理、旧版は `other/old/` へ退避（`other/` はgit管理外）
 - `docs/dify-mentor-workflow.md` にナレッジ（KB）節を追加 — 1ナレッジに教材/GCP/LINE の3資料を格納（長文書処理テンプレート・親子分割）、メンター経路のみに接続

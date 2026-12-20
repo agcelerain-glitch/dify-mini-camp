@@ -14,7 +14,10 @@ dify_minicamp/
 │   └── schema/     # テーブル定義SQL
 ├── other/          # ドキュメント・スクリプト・設定
 │   ├── docs/       # 仕様書・設計資料
-│   └── scripts/    # デプロイ・運用スクリプト
+│   └── scripts/    # デプロイ・運用スクリプト（other/ は gitignore 対象）
+├── docs/           # dify-mentor-workflow.md（Dify 手順）/ NEXT-TODO.md（次の実装）
+├── scripts/        # export-curriculum-kb.mts（教材 → Dify ナレッジ書き出し）
+├── _local/         # 秘密を含むローカルメモ（gitignore 対象）
 └── CLAUDE.md       # プロジェクト要件定義（Claude Code用）
 ```
 
