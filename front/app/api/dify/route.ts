@@ -80,6 +80,8 @@ export async function POST(request: NextRequest) {
       response_mode: 'blocking',
       user: user.id,
       conversation_id: conversationId ?? '',
+      // 会話タイトルの自動生成を止める（システムモデル＝AIクレジットを消費しうるため。タイトルは未使用）
+      auto_generate_name: false,
     }),
   });
 
