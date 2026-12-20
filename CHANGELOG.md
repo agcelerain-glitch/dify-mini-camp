@@ -8,6 +8,7 @@
 ## [Unreleased]
 
 ### Fixed
+- **Phase 2 Level 2（Gemini）の記述を公式に合わせて修正** — 無料枠の固定数値（1分15・1日1,500）を削除し「AI Studio のレート制限ページで確認」へ。無料枠では入力がサービス改善に使われうる注意、429 エラーの意味を追記（ページID変更なし）
 - **採点JSONのフェンス対策** — Gemini が ```` ```json ```` で囲んだ採点結果をフロントが解釈できず生文字列表示になる問題を修正。`front/lib/grading.ts` の `normalizeGradingReply` を `/api/dify` で通し、純粋なJSON文字列に正規化（`is_cleared` が boolean の時のみ採点JSONとみなす）
 
 - **Vercel デプロイ失敗を修正** — `vercel.json` の cron `0 */6 * * *` が Hobby プランの「1日1回まで」制限に違反し、`2ce0a90` 以降のデプロイがすべて失敗していた。`0 18 * * *`（毎日 03:00 JST）に変更。Supabase 無料枠の休止条件（7日間無アクセス）には毎日で十分
