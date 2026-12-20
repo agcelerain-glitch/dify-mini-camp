@@ -5,7 +5,8 @@
 //   node --experimental-strip-types scripts/export-curriculum-kb.mts
 // 出力:
 //   other/dify_kb/curriculum/phase{N}_level{ID}.md  教材の書き出し（中間生成物）
-//   other/dify_kb/_upload/*.md                       ★ Dify の1ナレッジにまとめて取り込むフォルダ
+//   other/dify_kb/_upload/minicamp_kb_all.md         ★ 全資料を1ファイルに結合（1バッチ1ファイル制限向け。通常はこれだけ取り込む）
+//   other/dify_kb/_upload/*.md                       資料ごとの個別ファイル（複数取り込み可能な環境向け）
 //     = curriculum + gcp/*.md + line/*.md（_ で始まるファイルは除外）
 //     gcp/line は「## 見出し」ごとに PAGE_SEPARATOR で区切り、各節に出典パンくずを付ける。
 //     → 1ナレッジ・1つの区切り文字（=====）で、教材は1ページ、gcp/line は1見出しが親チャンクになる。
@@ -110,4 +111,13 @@ for (const dir of ['gcp', 'line']) {
     sectioned += blocks.length;
   }
 }
-console.log(`_upload: ${readdirSync(uploadDir).length} files (gcp/line ${sectioned} sections) → ${uploadDir}`);
+// 1ファイル版: Dify の取り込みが「1バッチ1ファイル」制限のときはこれだけ取り込む。
+// 更新時も「このドキュメントを差し替える」1操作で済む。区切り（=====）はそのまま。
+const ALL_NAME = 'minicamp_kb_all.md';
+const parts = readdirSync(uploadDir)
+  .filter((f) => f.endsWith('.md') && f !== ALL_NAME)
+  .sort()
+  .map((f) => readFileSync(join(uploadDir, f), 'utf8').trim());
+writeFileSync(join(uploadDir, ALL_NAME), `${parts.join(PAGE_SEPARATOR)}\n`, 'utf8');
+
+console.log(`_upload: ${parts.length} files (gcp/line ${sectioned} sections) + ${ALL_NAME} → ${uploadDir}`);
